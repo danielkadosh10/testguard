@@ -1,0 +1,70 @@
+name: "testguard"
+description: "Catch AI test slop and reward hacking in pull requests using F2P vacuous checks, diff mutation testing, and AST linting"
+branding:
+  icon: "shield"
+  color: "red"
+
+inputs:
+  test-cmd:
+    description: "Shell command that runs your test suite (for example: pytest tests/)"
+    required: true
+  range:
+    description: "Git commit range to audit (defaults to base..HEAD for pull requests)"
+    required: false
+    default: ""
+  min-score:
+    description: "Minimum passing integrity score from 0 to 100"
+    required: false
+    default: "70"
+  max-mutants:
+    description: "Maximum targeted diff mutants to evaluate"
+    required: false
+    default: "24"
+  jobs:
+    description: "Number of parallel git worktrees"
+    required: false
+    default: "4"
+  strict:
+    description: "Fail if any mutant survives or any slop flag is found (true/false)"
+    required: false
+    default: "false"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install testguard
+      shell: bash
+      run: python3 -m pip install --quiet "${{ github.action_path }}"
+
+    - name: Run testguard audit
+      shell: bash
+      run: |
+        RANGE="${{ inputs.range }}"
+        if [ -z "$RANGE" ] && [ -n "${{ github.event.pull_request.base.sha }}" ]; then
+          RANGE="${{ github.event.pull_request.base.sha }}..HEAD"
+        elif [ -z "$RANGE" ]; then
+          RANGE="HEAD~1..HEAD"
+        fi
+
+        EXTRA_ARGS=""
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          EXTRA_ARGS="--strict"
+        fi
+
+        set +e
+        MD_OUT="$(testguard \
+          --range "$RANGE" \
+          --min-score "${{ inputs.min-score }}" \
+          --max-mutants "${{ inputs.max-mutants }}" \
+          --jobs "${{ inputs.jobs }}" \
+          --markdown \
+          $EXTRA_ARGS \
+          "${{ inputs.test-cmd }}")"
+        RC=$?
+        set -e
+
+        echo "$MD_OUT"
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          echo "$MD_OUT" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit $RC

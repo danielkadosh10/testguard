@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "testguard"
+version = "0.1.0"
+description = "Catch AI test slop and reward hacking in PRs and coding agent diffs via F2P checks, diff mutation testing, and AST linting (CLI + GitHub Action + MCP)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "Daniel Kadosh", email = "dxk220045@utdallas.edu"}]
+keywords = ["testing", "mutation-testing", "ai", "coding-agents", "mcp", "git", "ci"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/danielkadosh10/testguard"
+Repository = "https://github.com/danielkadosh10/testguard"
+
+[project.scripts]
+testguard = "testguard.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+testguard = ["skill_template.md"]
